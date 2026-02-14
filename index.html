@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Арнау</title>
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ff9acb, #ffd6ec, #ffc3a0);
+    font-family: "Segoe UI", sans-serif;
+    overflow: hidden;
+}
+
+/* стартовый экран */
+.start {
+    text-align: center;
+    animation: fadeIn 1.5s ease;
+}
+
+/* кнопка */
+button {
+    font-size: 22px;
+    padding: 18px 40px;
+    border: none;
+    border-radius: 40px;
+    background: white;
+    color: #ff4fa3;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.1);
+}
+
+/* карточка */
+.card {
+    display: none;
+    max-width: 750px;
+    margin: 20px;
+    padding: 30px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(12px);
+    color: #8b2d4c; /* тёмно-розовый / бордовый */
+    text-align: center;
+    line-height: 2;
+    font-size: 18px;
+    white-space: pre-wrap;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+/* плавное появление блока */
+.show {
+    display: block;
+    animation: appear 1.5s ease forwards;
+}
+
+@keyframes appear {
+    from {opacity:0; transform: scale(0.95) translateY(20px);}
+    to {opacity:1; transform: scale(1) translateY(0);}
+}
+
+/* сердечки — мягкие */
+.heart {
+    position: absolute;
+    animation: float 8s linear infinite;
+    opacity: 0.3; 
+    font-size: 14px; 
+}
+
+@keyframes float {
+    from {transform: translateY(100vh);}
+    to {transform: translateY(-20vh);}
+}
+
+/* слово-появление с плавным масштабом */
+.word {
+    opacity: 0;
+    display: inline-block;
+    transform: scale(0.8);
+    transition: all 0.6s ease;
+}
+.word.show-word {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* каждый строка */
+.line {
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="start" id="start">
+    <button onclick="openCard()">Басыңыз 💗</button>
+</div>
+
+<div class="card" id="card">
+    <div id="text"></div>
+</div>
+
+<audio id="music" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const textLines = [
+"Сендей көркем жан сирек бұл ғаламда,",
+"Нұр шашады күлкің әрбір қадамыңда.",
+"Жүрегіңнің жылуы сезіледі,",
+"Шуақ болып тарайсың жан-жағыңда.",
+"Жанарыңда арман толы ақ үміт бар,",
+"Алдың ашық, биік шыңға жолың шығар.",
+"Әрбір күнің шаттыққа толып өтсін,",
+"Бақ пен қуаныш қасыңнан табылар.",
+"Күлімдей бер, көңілің көктем болсын,",
+"Жақсы сәттер өміріңе көптен қонсын.",
+"14 ақпан мереке құтты болсын,",
+"Жылы сезім жүрегіңде мәңгі қалсын. 💞"
+];
+
+function openCard() {
+    document.getElementById("start").style.display = "none";
+    document.getElementById("card").classList.add("show");
+
+    const music = document.getElementById("music");
+    music.currentTime = 0;
+    music.play().catch(()=>{});
+
+    createHearts();
+    typeLines(0, 0);
+}
+
+function createHearts() {
+    for (let i = 0; i < 12; i++) { 
+        let h = document.createElement("div");
+        h.className = "heart";
+        h.innerHTML = "💖";
+        h.style.left = Math.random()*100 + "vw";
+        h.style.animationDelay = Math.random()*5 + "s";
+        h.style.fontSize = (12 + Math.random()*16) + "px"; 
+        h.style.opacity = 0.2 + Math.random()*0.3; 
+        document.body.appendChild(h);
+    }
+}
+
+function typeLines(lineIndex, wordIndex) {
+    if (lineIndex >= textLines.length) return;
+    const textDiv = document.getElementById("text");
+    const words = textLines[lineIndex].split(" ");
+
+    // создаём контейнер для строки
+    if(wordIndex === 0){
+        var lineDiv = document.createElement("div");
+        lineDiv.className = "line";
+        textDiv.appendChild(lineDiv);
+    } else {
+        var lineDiv = textDiv.lastChild;
+    }
+
+    if (wordIndex < words.length) {
+        const span = document.createElement("span");
+        span.textContent = words[wordIndex] + " ";
+        span.className = "word";
+        lineDiv.appendChild(span);
+
+        setTimeout(()=>{ span.classList.add("show-word"); }, 50);
+        setTimeout(()=>typeLines(lineIndex, wordIndex+1), 250); 
+    } else {
+        setTimeout(()=>typeLines(lineIndex+1, 0), 400);
+    }
+}
+</script>
+
+</body>
+</html>
